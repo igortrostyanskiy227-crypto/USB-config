@@ -1,0 +1,2611 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EFB USB Panel Configurator</title>
+  <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+  <style>
+    :root {
+      --bg: #061126;
+      --bg-elevated: rgba(13, 26, 50, 0.88);
+      --panel: #0d1a32;
+      --panel-strong: #152540;
+      --panel-soft: #1c2d4c;
+      --border: rgba(157, 179, 214, 0.16);
+      --border-strong: rgba(157, 179, 214, 0.3);
+      --text: #f5f8ff;
+      --muted: #9cb2d1;
+      --accent: #54c7ec;
+      --accent-soft: rgba(84, 199, 236, 0.14);
+      --success: #8fdab8;
+      --danger: #f59898;
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.34);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --content-width: 1280px;
+      --font: "Inter", "Segoe UI", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 360px;
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(84, 199, 236, 0.18), transparent 28%),
+        radial-gradient(circle at 85% 15%, rgba(95, 126, 255, 0.12), transparent 24%),
+        linear-gradient(180deg, #071124 0%, #040c1a 100%);
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    button,
+    select,
+    input {
+      font: inherit;
+    }
+
+    .page-shell {
+      width: min(calc(100% - 32px), var(--content-width));
+      margin: 0 auto;
+      padding: 32px 0 64px;
+    }
+
+    .mode-switch {
+      position: sticky;
+      top: 12px;
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .mode-switch-inner {
+      display: inline-flex;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(6, 17, 38, 0.82);
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+    }
+
+    .mode-button {
+      min-height: 46px;
+      padding: 12px 18px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .mode-button strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .mode-button span {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: inherit;
+    }
+
+    .mode-button.active {
+      background: var(--accent-soft);
+      border-color: rgba(84, 199, 236, 0.28);
+      color: var(--text);
+    }
+
+    .mode-view[hidden] {
+      display: none !important;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 20px;
+      padding: 24px 28px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      background:
+        linear-gradient(135deg, rgba(84, 199, 236, 0.08), transparent 34%),
+        linear-gradient(180deg, rgba(13, 26, 50, 0.95), rgba(8, 17, 33, 0.94));
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -12% -52% auto;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(84, 199, 236, 0.18), transparent 60%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 8px 12px;
+      border: 1px solid rgba(84, 199, 236, 0.2);
+      border-radius: 999px;
+      background: rgba(84, 199, 236, 0.08);
+      color: var(--accent);
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 4vw, 54px);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      max-width: none;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .catalog-layout {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .filters {
+      position: sticky;
+      top: 20px;
+      display: grid;
+      gap: 18px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(13, 26, 50, 0.92), rgba(7, 16, 31, 0.92));
+      box-shadow: var(--shadow);
+    }
+
+    .filter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: nowrap;
+    }
+
+    .filter-title {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-title strong {
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .ghost-button,
+    .sort-select,
+    .toggle-pill,
+    .chip,
+    .view-button {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text);
+    }
+
+    .ghost-button,
+    .view-button {
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+
+    .ghost-button {
+      padding: 10px 14px;
+      color: var(--muted);
+    }
+
+    .ghost-button:hover,
+    .view-button:hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .filter-group {
+      display: grid;
+      gap: 10px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-group:first-of-type {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .filter-group header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .filter-group h3 {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .filter-group small {
+      color: rgba(156, 178, 209, 0.8);
+      font-size: 12px;
+    }
+
+    .option-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      min-width: 74px;
+      padding: 10px 18px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .toggle-pill input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toggle-pill span {
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .toggle-pill.active {
+      border-color: rgba(84, 199, 236, 0.44);
+      background: var(--accent-soft);
+    }
+
+    .toggle-pill.disabled {
+      opacity: 0.34;
+      cursor: not-allowed;
+    }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .toggle-meta {
+      display: flex;
+      align-items: center;
+    }
+
+    .toggle-meta strong {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      text-align: left;
+    }
+
+    .filter-group-minimal {
+      display: grid;
+      gap: 8px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      flex: 0 0 auto;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-line.active .switch {
+      background: rgba(84, 199, 236, 0.28);
+      border-color: rgba(84, 199, 236, 0.48);
+    }
+
+    .toggle-line.active .switch::after {
+      transform: translateX(18px);
+    }
+
+    .catalog-main {
+      display: grid;
+      gap: 20px;
+    }
+
+    .configurator-shell {
+      display: grid;
+      gap: 24px;
+    }
+
+    .configurator-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(360px, 0.68fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .configurator-builder,
+    .configurator-preview {
+      display: grid;
+      gap: 18px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(13, 26, 50, 0.92), rgba(7, 16, 31, 0.9));
+      box-shadow: var(--shadow);
+    }
+
+    .configurator-preview {
+      position: sticky;
+      top: 20px;
+    }
+
+    .builder-head,
+    .preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .builder-head strong,
+    .preview-head strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .builder-head span,
+    .preview-head span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+      max-width: 56ch;
+    }
+
+    .step-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .step-card {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .step-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+    }
+
+    .step-meta strong {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .step-meta span {
+      color: rgba(156, 178, 209, 0.85);
+      font-size: 12px;
+    }
+
+    .choice-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .choice-card {
+      min-width: 118px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+      text-align: left;
+    }
+
+    .choice-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+    }
+
+    .choice-card.active {
+      border-color: rgba(84, 199, 236, 0.35);
+      background: var(--accent-soft);
+    }
+
+    .choice-card.disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .choice-card strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .choice-card span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .builder-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+    }
+
+    .result-counter {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .preview-media {
+      position: relative;
+      aspect-ratio: 1.15 / 1;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background:
+        radial-gradient(circle at top, rgba(84, 199, 236, 0.12), transparent 42%),
+        #1f1f1f;
+    }
+
+    .preview-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 26px;
+    }
+
+    .preview-price {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(84, 199, 236, 0.18);
+      background: rgba(84, 199, 236, 0.1);
+      color: var(--text);
+      width: fit-content;
+      font-weight: 600;
+    }
+
+    .preview-specs {
+      display: grid;
+      gap: 10px;
+    }
+
+    .preview-variants {
+      display: grid;
+      gap: 10px;
+    }
+
+    .variant-list {
+      display: grid;
+      gap: 10px;
+      max-height: 440px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .variant-item {
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .variant-item:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+    }
+
+    .variant-item.active {
+      border-color: rgba(84, 199, 236, 0.35);
+      background: rgba(84, 199, 236, 0.08);
+    }
+
+    .variant-item strong {
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .variant-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .variant-price {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .catalog-toolbar,
+    .section-head,
+    .footer-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .catalog-toolbar {
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: rgba(13, 26, 50, 0.7);
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .sort-select {
+      min-height: 40px;
+      padding: 9px 16px;
+      outline: none;
+      min-width: 178px;
+      font-size: 13px;
+    }
+
+    .view-switch {
+      display: flex;
+      gap: 8px;
+    }
+
+    .view-button {
+      padding: 10px 14px;
+      color: var(--muted);
+    }
+
+    .view-button.active {
+      color: var(--text);
+      background: var(--accent-soft);
+      border-color: rgba(84, 199, 236, 0.34);
+    }
+
+    .active-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .chip button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .group-block {
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: rgba(8, 17, 33, 0.76);
+    }
+
+    .section-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .product-grid.list-view {
+      grid-template-columns: 1fr;
+    }
+
+    .product-card {
+      position: relative;
+      display: grid;
+      gap: 14px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(24, 37, 64, 0.96), rgba(10, 20, 39, 0.96));
+      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+      overflow: hidden;
+      min-height: 100%;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(84, 199, 236, 0.28);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.24);
+    }
+
+    .product-card.list-item {
+      grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .media {
+      position: relative;
+      aspect-ratio: 1.08 / 1;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top, rgba(84, 199, 236, 0.12), transparent 45%),
+        #1f1f1f;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .media img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: opacity 0.3s ease, transform 0.4s ease;
+      padding: 18px;
+    }
+
+    .media-secondary {
+      opacity: 0;
+    }
+
+    .product-card:hover .media-primary,
+    .media[data-frame="secondary"] .media-primary {
+      opacity: 0;
+      transform: scale(1.02);
+    }
+
+    .product-card:hover .media-secondary,
+    .media[data-frame="secondary"] .media-secondary {
+      opacity: 1;
+      transform: scale(1.01);
+    }
+
+    .media-toolbar {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .media-hint,
+    .price-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1;
+      background: rgba(6, 17, 38, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+    }
+
+    .price-tag {
+      color: var(--text);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      pointer-events: auto;
+    }
+
+    .media-dots {
+      display: inline-flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .media-dots button {
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+    }
+
+    .media-dots button.active {
+      background: var(--accent);
+    }
+
+    .card-content {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card-head h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      letter-spacing: -0.03em;
+      line-height: 1.06;
+    }
+
+    .card-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .badge[data-tone="accent"] {
+      color: var(--accent);
+      background: rgba(84, 199, 236, 0.08);
+      border-color: rgba(84, 199, 236, 0.16);
+    }
+
+    .badge[data-tone="ok"] {
+      color: var(--success);
+    }
+
+    .card-footer {
+      display: block;
+      padding-top: 4px;
+      margin-top: auto;
+    }
+
+    .buy-button {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 18px;
+      border: 1px solid rgba(84, 199, 236, 0.18);
+      border-radius: 999px;
+      background: rgba(84, 199, 236, 0.14);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .buy-button:hover {
+      transform: translateY(-1px);
+      background: rgba(84, 199, 236, 0.22);
+      border-color: rgba(84, 199, 236, 0.28);
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      gap: 12px;
+      min-height: 260px;
+      padding: 28px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: rgba(13, 26, 50, 0.5);
+      text-align: center;
+    }
+
+    .empty-state p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 46ch;
+      line-height: 1.55;
+    }
+
+    .accessory-section,
+    .footer-note {
+      margin-top: 22px;
+    }
+
+    .footer-note {
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: rgba(13, 26, 50, 0.68);
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .footer-note strong {
+      color: var(--text);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    @media (max-width: 1120px) {
+      .hero-grid,
+      .catalog-layout,
+      .configurator-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filters {
+        position: static;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 780px) {
+      .page-shell {
+        width: min(calc(100% - 24px), var(--content-width));
+        padding-top: 18px;
+      }
+
+      .hero {
+        padding: 22px;
+      }
+
+      .hero-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .catalog-toolbar {
+        padding: 16px;
+      }
+
+      .product-grid,
+      .product-card.list-item {
+        grid-template-columns: 1fr;
+      }
+
+      .configurator-builder,
+      .configurator-preview {
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .hero {
+        padding: 18px;
+        border-radius: 24px;
+      }
+
+      .filters,
+      .catalog-toolbar,
+      .group-block,
+      .footer-note,
+      .product-card {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .toolbar-actions,
+      .filter-top,
+      .catalog-toolbar,
+      .section-head,
+      .footer-note,
+      .builder-head,
+      .preview-head,
+      .builder-footer {
+        align-items: stretch;
+      }
+
+      .sort-select,
+      .ghost-button {
+        width: 100%;
+      }
+
+      .view-switch {
+        width: 100%;
+      }
+
+      .view-button {
+        flex: 1 1 0;
+      }
+
+      .card-head {
+        flex-direction: column;
+      }
+
+      .product-grid {
+        gap: 14px;
+      }
+
+      .mode-switch-inner {
+        width: 100%;
+      }
+
+      .mode-button {
+        flex: 1 1 0;
+        text-align: center;
+      }
+
+      .filter-top {
+        flex-wrap: wrap;
+      }
+
+      .filter-title {
+        display: grid;
+        gap: 4px;
+      }
+
+      .spec-item {
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .spec-item dd {
+        text-align: left;
+      }
+    }
+
+    @media (hover: none) {
+      .media-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <nav class="mode-switch" aria-label="Переключение сценария">
+      <div class="mode-switch-inner">
+        <button class="mode-button active" id="show-page-view" type="button">
+          <strong>Страница</strong>
+          <span>Готовая витрина каталога</span>
+        </button>
+        <button class="mode-button" id="show-configurator-view" type="button">
+          <strong>Конфигуратор</strong>
+          <span>Пошаговый подбор модулей</span>
+        </button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow">USB Panels · EFB Configurator</div>
+      <h1>Зарядные устройства USB Type–C / Type–A</h1>
+    </section>
+
+    <section class="mode-view" id="page-view">
+    <section class="catalog-layout">
+      <aside class="filters" aria-label="Фильтры каталога">
+        <div class="filter-top">
+          <div class="filter-title">
+            <strong>Фильтры</strong>
+          </div>
+          <button class="ghost-button" id="reset-filters" type="button">Сбросить всё</button>
+        </div>
+
+        <section class="filter-group">
+          <header>
+            <h3>Количество портов</h3>
+          </header>
+          <div class="option-grid" id="ports-filter"></div>
+        </section>
+
+        <section class="filter-group">
+          <header>
+            <h3>Тип порта</h3>
+          </header>
+          <div class="option-grid" id="type-filter"></div>
+        </section>
+
+        <section class="filter-group">
+          <header>
+            <h3>Расположение порта</h3>
+          </header>
+          <div class="option-grid" id="port-location-filter"></div>
+        </section>
+
+        <section class="filter-group">
+          <header>
+            <h3>Расположение коннектора</h3>
+          </header>
+          <div class="option-grid" id="connector-location-filter"></div>
+        </section>
+
+        <section class="filter-group-minimal">
+          <button class="toggle-line" id="face-panel-toggle" type="button" aria-pressed="false">
+            <span class="toggle-meta">
+              <strong>Лицевая накладка</strong>
+            </span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+          <button class="toggle-line" id="overlay-toggle" type="button" aria-pressed="false">
+            <span class="toggle-meta">
+              <strong>Универсальная накладка</strong>
+            </span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+        </section>
+      </aside>
+
+      <div class="catalog-main">
+        <section class="catalog-toolbar">
+          <div class="toolbar-actions">
+            <div class="active-filters" id="active-filters"></div>
+            <label class="sr-only" for="sort-select">Сортировка</label>
+            <select class="sort-select" id="sort-select">
+              <option value="price-asc">Цена: по возрастанию</option>
+              <option value="price-desc">Цена: по убыванию</option>
+              <option value="ports-asc">Сначала меньше портов</option>
+              <option value="ports-desc">Сначала больше портов</option>
+            </select>
+            <div class="view-switch" role="group" aria-label="Режим списка">
+              <button class="view-button active" id="grid-view-button" type="button">Сетка</button>
+              <button class="view-button" id="list-view-button" type="button">Список</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="catalog-groups"></section>
+
+        <section class="accessory-section group-block" id="accessory-section">
+          <div class="section-head">
+            <div>
+              <h2>Отдельные панели</h2>
+              <p>Аксессуары вынесены в отдельный блок, чтобы они не ломали основную логику фильтрации портов.</p>
+            </div>
+          </div>
+          <div class="product-grid" id="accessory-grid"></div>
+        </section>
+
+        <section class="footer-note">
+          <strong>Примечание.</strong>
+          <span>
+            Эта страница уже учитывает совместимость фильтров и использует реальные рендеры там, где они были в таблице,
+            а для строк без отдельного превью подставляет аккуратные графические заглушки. Точных цен в PNG-таблице не было,
+            поэтому в коде заложены стартовые значения для работы сортировки; их можно заменить на реальные без изменения
+            интерфейса и логики.
+          </span>
+        </section>
+      </div>
+    </section>
+    </section>
+
+    <section class="mode-view" id="configurator-view" hidden>
+      <div class="configurator-shell">
+        <section class="configurator-grid">
+          <div class="configurator-builder">
+            <div class="builder-head">
+              <div>
+                <strong>Конфигуратор USB-панелей</strong>
+                <span>Выбирай параметры сверху вниз. Несовместимые варианты будут автоматически приглушаться, чтобы оставались только реальные сочетания из таблицы.</span>
+              </div>
+              <button class="ghost-button" id="reset-configurator" type="button">Сбросить подбор</button>
+            </div>
+            <div class="step-grid">
+              <section class="step-card">
+                <div class="step-meta">
+                  <strong>Шаг 1 · Количество портов</strong>
+                  <span id="config-ports-hint"></span>
+                </div>
+                <div class="choice-grid" id="config-ports"></div>
+              </section>
+              <section class="step-card">
+                <div class="step-meta">
+                  <strong>Шаг 2 · Типы и состав</strong>
+                  <span id="config-types-hint"></span>
+                </div>
+                <div class="choice-grid" id="config-type-profiles"></div>
+              </section>
+              <section class="step-card">
+                <div class="step-meta">
+                  <strong>Шаг 3 · Геометрия</strong>
+                  <span id="config-geometry-hint"></span>
+                </div>
+                <div class="choice-grid" id="config-port-location"></div>
+                <div class="choice-grid" id="config-connector-location"></div>
+              </section>
+              <section class="step-card">
+                <div class="step-meta">
+                  <strong>Шаг 4 · Опции панели</strong>
+                  <span id="config-options-hint"></span>
+                </div>
+                <div class="choice-grid" id="config-face-panel"></div>
+                <div class="choice-grid" id="config-overlay"></div>
+              </section>
+            </div>
+            <div class="builder-footer">
+              <div class="active-filters" id="config-active-filters"></div>
+              <div class="result-counter" id="config-counter">0 подходящих конфигураций</div>
+            </div>
+          </div>
+
+          <aside class="configurator-preview">
+            <div class="preview-head">
+              <div>
+                <strong id="config-preview-title">Подходящие конфигурации</strong>
+                <span id="config-preview-subtitle">Выбери параметры слева, чтобы получить реальную комбинацию из таблицы.</span>
+              </div>
+            </div>
+            <div class="preview-media" id="config-preview-media"></div>
+            <div class="preview-price" id="config-preview-price">—</div>
+            <div class="preview-specs" id="config-preview-specs"></div>
+            <div class="preview-variants">
+              <div class="section-head">
+                <div>
+                  <h2>Варианты по текущему запросу</h2>
+                  <p>Если подходит несколько реальных сборок, можно мгновенно переключаться между ними.</p>
+                </div>
+              </div>
+              <div class="variant-list" id="config-variants"></div>
+            </div>
+          </aside>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function makePlaceholderImage(label, accent = "#54c7ec") {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+          <defs>
+            <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0c172c"/>
+              <stop offset="100%" stop-color="#1b2946"/>
+            </linearGradient>
+          </defs>
+          <rect width="640" height="480" rx="32" fill="url(#bg)"/>
+          <rect x="56" y="56" width="528" height="368" rx="26" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)"/>
+          <circle cx="320" cy="188" r="62" fill="${accent}" opacity="0.16"/>
+          <rect x="250" y="118" width="140" height="140" rx="22" fill="${accent}" opacity="0.22"/>
+          <text x="320" y="326" text-anchor="middle" fill="#f5f8ff" font-family="Inter,Segoe UI,sans-serif" font-size="28" font-weight="600">${label}</text>
+          <text x="320" y="364" text-anchor="middle" fill="#9cb2d1" font-family="Inter,Segoe UI,sans-serif" font-size="18">Нет отдельного рендера в PNG</text>
+        </svg>
+      `;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function buildSummary(parts) {
+      return parts.map((item) => `${item.type} ×${item.count}`).join(" · ");
+    }
+
+    function createConfig({
+      id,
+      name,
+      ports,
+      parts,
+      facePanel,
+      overlayPanel,
+      portLocation,
+      connectorLocation,
+      price,
+      description,
+      compatibilityNote,
+      images
+    }) {
+      return {
+        id,
+        kind: "config",
+        name,
+        ports,
+        typeSummary: buildSummary(parts),
+        portsBreakdown: parts,
+        portLocation,
+        connectorLocation,
+        facePanel,
+        overlayPanel,
+        price,
+        description,
+        compatibilityNote,
+        images
+      };
+    }
+
+    const placeholder = {
+      dualA: makePlaceholderImage("USB-A ×2", "#7ad600"),
+      dualC: makePlaceholderImage("USB-C ×2", "#2e92ff"),
+      dualMix: makePlaceholderImage("USB-A ×1 · USB-C ×1", "#57c8ec"),
+      triple: makePlaceholderImage("3-портовый модуль", "#8d5cff"),
+      six: makePlaceholderImage("6-портовый модуль", "#2e92ff")
+    };
+
+    const catalogProducts = [
+      createConfig({
+        id: "usb-c-single-end-side",
+        name: "1 порт · USB-C · торцевой порт",
+        ports: 1,
+        parts: [{ type: "USB-C", count: 1 }],
+        facePanel: false,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Боковой",
+        price: 12900,
+        description: "Одиночный USB-C без лицевой крышки и без накладки.",
+        compatibilityNote: "Базовый вариант из первой группы таблицы: торцевой порт и боковой коннектор.",
+        images: [
+          "https://www.figma.com/api/mcp/asset/ef7096a1-a733-4526-88de-d5194fbfd74a",
+          "https://www.figma.com/api/mcp/asset/48a8610d-2845-41b6-a560-0f9165021594"
+        ]
+      }),
+      createConfig({
+        id: "usb-c-single-side-side",
+        name: "1 порт · USB-C · боковой порт",
+        ports: 1,
+        parts: [{ type: "USB-C", count: 1 }],
+        facePanel: false,
+        overlayPanel: false,
+        portLocation: "Боковой",
+        connectorLocation: "Боковой",
+        price: 13200,
+        description: "Одиночный USB-C с боковым расположением порта.",
+        compatibilityNote: "Боковой порт встречается только у одиночных модулей, как и боковой коннектор.",
+        images: [
+          "https://www.figma.com/api/mcp/asset/ed3c1b7a-eaf6-4917-9b3e-9ee4cb161622",
+          "https://www.figma.com/api/mcp/asset/0499f9d6-94b9-4669-8ffc-9aa542cbe7a6"
+        ]
+      }),
+      createConfig({
+        id: "usb-c-single-end-end-overlay",
+        name: "1 порт · USB-C · лицевая крышка + накладка",
+        ports: 1,
+        parts: [{ type: "USB-C", count: 1 }],
+        facePanel: true,
+        overlayPanel: true,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 15600,
+        description: "Максимальная комплектация для одиночного USB-C.",
+        compatibilityNote: "Универсальная накладка в полной таблице встречается только у 1-портовых решений.",
+        images: [
+          "https://www.figma.com/api/mcp/asset/83958a80-05a4-4090-b5ea-748b3e6d417c",
+          "https://www.figma.com/api/mcp/asset/4018ade7-5375-466b-a255-a8a37e096897"
+        ]
+      }),
+      createConfig({
+        id: "usb-c-single-end-end-face",
+        name: "1 порт · USB-C · лицевая крышка",
+        ports: 1,
+        parts: [{ type: "USB-C", count: 1 }],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 14800,
+        description: "Одиночный USB-C с лицевой крышкой, но без универсальной накладки.",
+        compatibilityNote: "Подходит, когда нужен более чистый фронт без дополнительного элемента-накладки.",
+        images: [
+          "https://www.figma.com/api/mcp/asset/acec4ae8-cf8a-4490-a144-59be305cd036",
+          "https://www.figma.com/api/mcp/asset/52ae9f0b-1a87-462d-b982-8788865bef6a"
+        ]
+      }),
+      createConfig({
+        id: "usb-c-single-end-side-face",
+        name: "1 порт · USB-C · лицевая крышка + боковой коннектор",
+        ports: 1,
+        parts: [{ type: "USB-C", count: 1 }],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Боковой",
+        price: 14500,
+        description: "Одиночный USB-C с лицевой крышкой и боковым подключением.",
+        compatibilityNote: "Это один из немногих случаев, где лицевая крышка сочетается с боковым коннектором.",
+        images: [
+          "https://www.figma.com/api/mcp/asset/b86170a9-5934-41d9-8b37-2a272d3077cf",
+          "https://www.figma.com/api/mcp/asset/c7fbaaf4-cb78-414b-8e06-b4b9411c729b"
+        ]
+      }),
+      createConfig({
+        id: "usb-a-single-side-side",
+        name: "1 порт · USB-A · боковой порт",
+        ports: 1,
+        parts: [{ type: "USB-A", count: 1 }],
+        facePanel: false,
+        overlayPanel: false,
+        portLocation: "Боковой",
+        connectorLocation: "Боковой",
+        price: 11800,
+        description: "Одиночный USB-A без крышки и без накладки.",
+        compatibilityNote: "В таблице для USB-A боковой порт сочетается только с боковым коннектором.",
+        images: [
+          "https://www.figma.com/api/mcp/asset/b7fced46-fa69-44ca-abae-ca1a3da684dd",
+          "https://www.figma.com/api/mcp/asset/1752842d-1bcb-47aa-b658-c366189764af"
+        ]
+      }),
+      createConfig({
+        id: "usb-a-single-end-side",
+        name: "1 порт · USB-A · торцевой порт",
+        ports: 1,
+        parts: [{ type: "USB-A", count: 1 }],
+        facePanel: false,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Боковой",
+        price: 12100,
+        description: "Одиночный USB-A в базовой торцевой геометрии.",
+        compatibilityNote: "Подходит для простых сервисных зон, где кабель уходит вбок.",
+        images: [
+          "https://www.figma.com/api/mcp/asset/80a0d1f5-8c9a-4bb1-85dd-d129632569a8",
+          "https://www.figma.com/api/mcp/asset/53222d79-f1d8-4827-a030-9bf81c8f6104"
+        ]
+      }),
+      createConfig({
+        id: "usb-a-single-end-end-overlay",
+        name: "1 порт · USB-A · лицевая крышка + накладка",
+        ports: 1,
+        parts: [{ type: "USB-A", count: 1 }],
+        facePanel: true,
+        overlayPanel: true,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 14500,
+        description: "Одиночный USB-A с полной лицевой сборкой.",
+        compatibilityNote: "Для USB-A накладка также есть только у одиночной конфигурации.",
+        images: [
+          "https://www.figma.com/api/mcp/asset/c818add0-1605-41aa-8ca8-398d9ccfbc04",
+          "https://www.figma.com/api/mcp/asset/2985a6c0-6057-4b5f-9b6e-a8d0bfbc9126"
+        ]
+      }),
+      createConfig({
+        id: "usb-a-single-end-side-face",
+        name: "1 порт · USB-A · лицевая крышка + боковой коннектор",
+        ports: 1,
+        parts: [{ type: "USB-A", count: 1 }],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Боковой",
+        price: 13900,
+        description: "Одиночный USB-A с лицевой крышкой и боковым подключением.",
+        compatibilityNote: "Это максимальная вариативность для USB-A без универсальной накладки.",
+        images: [
+          "https://www.figma.com/api/mcp/asset/baac5faa-d01c-4274-b841-39ef782b1f2b",
+          "https://www.figma.com/api/mcp/asset/d03934cc-cfd8-41ae-a43f-eb97bf6573a4"
+        ]
+      }),
+      createConfig({
+        id: "dual-a-face",
+        name: "2 порта · USB-A ×2 · с крышкой",
+        ports: 2,
+        parts: [{ type: "USB-A", count: 2 }],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 17700,
+        description: "Двойной USB-A с лицевой крышкой.",
+        compatibilityNote: "У двухпортовых решений коннектор уже только торцевой.",
+        images: [placeholder.dualA]
+      }),
+      createConfig({
+        id: "dual-a-open",
+        name: "2 порта · USB-A ×2 · без крышки",
+        ports: 2,
+        parts: [{ type: "USB-A", count: 2 }],
+        facePanel: false,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 16900,
+        description: "Двойной USB-A в открытой конфигурации.",
+        compatibilityNote: "Подходит, если лицевая крышка не нужна, но важно сохранить 2 активных порта.",
+        images: [placeholder.dualA]
+      }),
+      createConfig({
+        id: "dual-c-face",
+        name: "2 порта · USB-C ×2 · с крышкой",
+        ports: 2,
+        parts: [{ type: "USB-C", count: 2 }],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 18600,
+        description: "Двойной USB-C с лицевой крышкой.",
+        compatibilityNote: "В двупортовой группе все конфигурации остаются торцевыми.",
+        images: [placeholder.dualC]
+      }),
+      createConfig({
+        id: "dual-c-open",
+        name: "2 порта · USB-C ×2 · без крышки",
+        ports: 2,
+        parts: [{ type: "USB-C", count: 2 }],
+        facePanel: false,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 17800,
+        description: "Двойной USB-C без лицевой крышки.",
+        compatibilityNote: "Чистый двухпортовый блок для скрытой или утилитарной установки.",
+        images: [placeholder.dualC]
+      }),
+      createConfig({
+        id: "dual-mix-face",
+        name: "2 порта · USB-A ×1 · USB-C ×1 · с крышкой",
+        ports: 2,
+        parts: [
+          { type: "USB-A", count: 1 },
+          { type: "USB-C", count: 1 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 18200,
+        description: "Смешанная двойная конфигурация с лицевой крышкой.",
+        compatibilityNote: "Универсальный вариант для зон, где нужны оба стандарта зарядки.",
+        images: [
+          "https://www.figma.com/api/mcp/asset/fd9cfae6-9683-4fd6-87df-201dd886aca1",
+          "https://www.figma.com/api/mcp/asset/3f4b733e-10fc-41a6-b2d7-2f01d5bb3320"
+        ]
+      }),
+      createConfig({
+        id: "dual-mix-open",
+        name: "2 порта · USB-A ×1 · USB-C ×1 · без крышки",
+        ports: 2,
+        parts: [
+          { type: "USB-A", count: 1 },
+          { type: "USB-C", count: 1 }
+        ],
+        facePanel: false,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 17400,
+        description: "Смешанная двойная конфигурация без лицевой крышки.",
+        compatibilityNote: "Хороший баланс между компактностью и функциональностью, даже без фронтальной панели.",
+        images: [placeholder.dualMix]
+      }),
+      createConfig({
+        id: "triple-c2-a1",
+        name: "3 порта · USB-C ×2 · USB-A ×1",
+        ports: 3,
+        parts: [
+          { type: "USB-C", count: 2 },
+          { type: "USB-A", count: 1 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 23100,
+        description: "Базовая трёхпортовая сборка с двумя USB-C и одним USB-A.",
+        compatibilityNote: "В таблице все 3-портовые позиции идут с лицевой крышкой и торцевым подключением.",
+        images: [
+          "https://www.figma.com/api/mcp/asset/5ad9a837-125d-4861-a3cd-6436fe4732ca",
+          "https://www.figma.com/api/mcp/asset/caf1d763-60dd-4fbd-80a9-d9006ecd9ef4"
+        ]
+      }),
+      createConfig({
+        id: "triple-c1-cplug1-a1",
+        name: "3 порта · USB-C ×1 · USB-C заглушка ×1 · USB-A ×1",
+        ports: 3,
+        parts: [
+          { type: "USB-C", count: 1 },
+          { type: "USB-C заглушка", count: 1 },
+          { type: "USB-A", count: 1 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 22400,
+        description: "Трёхпортовая сборка с одним резервным местом под USB-C.",
+        compatibilityNote: "Подходит для поэтапной комплектации: часть гнёзд активны, часть закрыты заглушками.",
+        images: [placeholder.triple]
+      }),
+      createConfig({
+        id: "triple-c2-aplug1",
+        name: "3 порта · USB-C ×2 · USB-A заглушка ×1",
+        ports: 3,
+        parts: [
+          { type: "USB-C", count: 2 },
+          { type: "USB-A заглушка", count: 1 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 22000,
+        description: "Тройной модуль под акцент на USB-C с резервом вместо USB-A.",
+        compatibilityNote: "Сценарий для более современного распределения портов без второго активного стандарта.",
+        images: [placeholder.triple]
+      }),
+      createConfig({
+        id: "triple-cplug2-a1",
+        name: "3 порта · USB-C заглушка ×2 · USB-A ×1",
+        ports: 3,
+        parts: [
+          { type: "USB-C заглушка", count: 2 },
+          { type: "USB-A", count: 1 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 21400,
+        description: "Трёхпортовый модуль с одним активным USB-A и двумя резервными слотами.",
+        compatibilityNote: "Полезен как стартовая конфигурация с последующим наращиванием числа USB-C.",
+        images: [placeholder.triple]
+      }),
+      createConfig({
+        id: "triple-c1-aplug1-cplug1",
+        name: "3 порта · USB-C ×1 · USB-A заглушка ×1 · USB-C заглушка ×1",
+        ports: 3,
+        parts: [
+          { type: "USB-C", count: 1 },
+          { type: "USB-A заглушка", count: 1 },
+          { type: "USB-C заглушка", count: 1 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 20800,
+        description: "Самая минималистичная 3-портовая база с одним активным USB-C.",
+        compatibilityNote: "Хорошо подходит под staged rollout или экономичную спецификацию.",
+        images: [placeholder.triple]
+      }),
+      createConfig({
+        id: "six-c3-cplug1-a1-aplug1",
+        name: "6 портов · USB-C ×3 · USB-C заглушка ×1 · USB-A ×1 · USB-A заглушка ×1",
+        ports: 6,
+        parts: [
+          { type: "USB-C", count: 3 },
+          { type: "USB-C заглушка", count: 1 },
+          { type: "USB-A", count: 1 },
+          { type: "USB-A заглушка", count: 1 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 29800,
+        description: "Шестипортовая конфигурация с равномерным резервом под оба стандарта.",
+        compatibilityNote: "В 6-портовой группе все позиции идут только с лицевой крышкой и торцевым подключением.",
+        images: [
+          "https://www.figma.com/api/mcp/asset/2469de0a-55d5-4af6-ade9-7242b3836e1d",
+          "https://www.figma.com/api/mcp/asset/c94b11e6-86fe-456c-9024-18eaf0c0e603"
+        ]
+      }),
+      createConfig({
+        id: "six-c4-a2",
+        name: "6 портов · USB-C ×4 · USB-A ×2",
+        ports: 6,
+        parts: [
+          { type: "USB-C", count: 4 },
+          { type: "USB-A", count: 2 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 31200,
+        description: "Самая насыщенная шестипортовая конфигурация без заглушек.",
+        compatibilityNote: "Максимум активных портов для плотной рабочей станции или переговорной зоны.",
+        images: [placeholder.six]
+      }),
+      createConfig({
+        id: "six-c3-cplug1-a2",
+        name: "6 портов · USB-C ×3 · USB-C заглушка ×1 · USB-A ×2",
+        ports: 6,
+        parts: [
+          { type: "USB-C", count: 3 },
+          { type: "USB-C заглушка", count: 1 },
+          { type: "USB-A", count: 2 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 30400,
+        description: "Шестипортовая сборка с одним резервным USB-C.",
+        compatibilityNote: "Удобный шаг между полной загрузкой и конфигурацией с запасом на апгрейд.",
+        images: [placeholder.six]
+      }),
+      createConfig({
+        id: "six-c2-cplug2-a2",
+        name: "6 портов · USB-C ×2 · USB-C заглушка ×2 · USB-A ×2",
+        ports: 6,
+        parts: [
+          { type: "USB-C", count: 2 },
+          { type: "USB-C заглушка", count: 2 },
+          { type: "USB-A", count: 2 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 29200,
+        description: "Сбалансированный 6-портовый модуль с резервом под два будущих USB-C.",
+        compatibilityNote: "Поддерживает рост требований без полной замены панели.",
+        images: [placeholder.six]
+      }),
+      createConfig({
+        id: "six-c4-a1-aplug1",
+        name: "6 портов · USB-C ×4 · USB-A ×1 · USB-A заглушка ×1",
+        ports: 6,
+        parts: [
+          { type: "USB-C", count: 4 },
+          { type: "USB-A", count: 1 },
+          { type: "USB-A заглушка", count: 1 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 30100,
+        description: "Шестипортовый модуль с акцентом на USB-C и одним активным USB-A.",
+        compatibilityNote: "Подходит, если USB-A нужен редко, но важно оставить место под него.",
+        images: [placeholder.six]
+      }),
+      createConfig({
+        id: "six-c4-aplug2",
+        name: "6 портов · USB-C ×4 · USB-A заглушка ×2",
+        ports: 6,
+        parts: [
+          { type: "USB-C", count: 4 },
+          { type: "USB-A заглушка", count: 2 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 28700,
+        description: "Шестипортовая база под преимущественно USB-C нагрузку.",
+        compatibilityNote: "Позволяет оставить физические места под USB-A, не активируя их сразу.",
+        images: [placeholder.six]
+      }),
+      createConfig({
+        id: "six-c1-cplug3-aplug2",
+        name: "6 портов · USB-C ×1 · USB-C заглушка ×3 · USB-A заглушка ×2",
+        ports: 6,
+        parts: [
+          { type: "USB-C", count: 1 },
+          { type: "USB-C заглушка", count: 3 },
+          { type: "USB-A заглушка", count: 2 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 25400,
+        description: "Стартовая 6-портовая конфигурация с одним активным USB-C.",
+        compatibilityNote: "Максимум гибкости под будущую дооснастку без смены лицевой панели.",
+        images: [placeholder.six]
+      }),
+      createConfig({
+        id: "six-cplug4-a2",
+        name: "6 портов · USB-C заглушка ×4 · USB-A ×2",
+        ports: 6,
+        parts: [
+          { type: "USB-C заглушка", count: 4 },
+          { type: "USB-A", count: 2 }
+        ],
+        facePanel: true,
+        overlayPanel: false,
+        portLocation: "Торцевой",
+        connectorLocation: "Торцевой",
+        price: 26300,
+        description: "Шестипортовый модуль с приоритетом USB-A и четырьмя резервными местами под USB-C.",
+        compatibilityNote: "Хорош для смешанных legacy-сценариев, где Type-C вводится постепенно.",
+        images: [placeholder.six]
+      })
+    ];
+
+    const accessoryProducts = [
+      {
+        id: "panel-triple",
+        kind: "accessory",
+        name: "Панель на три розетки",
+        ports: 3,
+        typeSummary: "Аксессуар",
+        portsBreakdown: [],
+        portLocation: "—",
+        connectorLocation: "—",
+        facePanel: false,
+        overlayPanel: false,
+        description: "Отдельная панель для трёх посадочных мест.",
+        compatibilityNote: "В таблице идёт отдельным блоком и не зависит от логики конфигуратора USB-модулей.",
+        price: 4900,
+        images: [
+          "https://www.figma.com/api/mcp/asset/5cfb7da9-bb84-43c4-929b-86cafdf9db05"
+        ]
+      },
+      {
+        id: "panel-six",
+        kind: "accessory",
+        name: "Панель шесть розеток",
+        ports: 6,
+        typeSummary: "Аксессуар",
+        portsBreakdown: [],
+        portLocation: "—",
+        connectorLocation: "—",
+        facePanel: false,
+        overlayPanel: false,
+        description: "Панель для шестиместной сборки с единым фронтом.",
+        compatibilityNote: "Подходит как самостоятельная деталь для многоэтапной комплектации рабочей поверхности.",
+        price: 6200,
+        images: [
+          "https://www.figma.com/api/mcp/asset/d5817eb8-049a-47c1-900f-caa0f301bab8"
+        ]
+      }
+    ];
+
+    const filterOptions = {
+      ports: [
+        { value: 1, label: "1" },
+        { value: 2, label: "2" },
+        { value: 3, label: "3" },
+        { value: 6, label: "6" }
+      ],
+      types: [
+        { value: "USB-C", label: "USB-C" },
+        { value: "USB-A", label: "USB-A" }
+      ],
+      portLocation: [
+        { value: "Торцевой", label: "Торцевой" },
+        { value: "Боковой", label: "Боковой" }
+      ],
+      connectorLocation: [
+        { value: "Торцевой", label: "Торцевой" },
+        { value: "Боковой", label: "Боковой" }
+      ]
+    };
+
+    const state = {
+      activeMode: "page",
+      selectedPorts: new Set(),
+      selectedTypes: new Set(),
+      selectedPortLocations: new Set(),
+      selectedConnectorLocations: new Set(),
+      facePanelOnly: false,
+      overlayOnly: false,
+      cart: [],
+      sort: "price-asc",
+      view: "grid"
+    };
+
+    const configuratorState = {
+      ports: null,
+      typeProfile: null,
+      portLocation: null,
+      connectorLocation: null,
+      facePanel: null,
+      overlayPanel: null,
+      selectedProductId: null
+    };
+
+    const formatCurrency = new Intl.NumberFormat("ru-RU", {
+      style: "currency",
+      currency: "RUB",
+      maximumFractionDigits: 0
+    });
+
+    const elements = {
+      portsFilter: document.getElementById("ports-filter"),
+      typeFilter: document.getElementById("type-filter"),
+      portLocationFilter: document.getElementById("port-location-filter"),
+      connectorLocationFilter: document.getElementById("connector-location-filter"),
+      catalogGroups: document.getElementById("catalog-groups"),
+      accessoryGrid: document.getElementById("accessory-grid"),
+      activeFilters: document.getElementById("active-filters"),
+      pageView: document.getElementById("page-view"),
+      configuratorView: document.getElementById("configurator-view"),
+      showPageView: document.getElementById("show-page-view"),
+      showConfiguratorView: document.getElementById("show-configurator-view"),
+      sortSelect: document.getElementById("sort-select"),
+      facePanelToggle: document.getElementById("face-panel-toggle"),
+      overlayToggle: document.getElementById("overlay-toggle"),
+      resetFilters: document.getElementById("reset-filters"),
+      gridViewButton: document.getElementById("grid-view-button"),
+      listViewButton: document.getElementById("list-view-button"),
+      configPorts: document.getElementById("config-ports"),
+      configTypeProfiles: document.getElementById("config-type-profiles"),
+      configPortLocation: document.getElementById("config-port-location"),
+      configConnectorLocation: document.getElementById("config-connector-location"),
+      configFacePanel: document.getElementById("config-face-panel"),
+      configOverlay: document.getElementById("config-overlay"),
+      configCounter: document.getElementById("config-counter"),
+      configActiveFilters: document.getElementById("config-active-filters"),
+      configPreviewTitle: document.getElementById("config-preview-title"),
+      configPreviewSubtitle: document.getElementById("config-preview-subtitle"),
+      configPreviewMedia: document.getElementById("config-preview-media"),
+      configPreviewPrice: document.getElementById("config-preview-price"),
+      configPreviewSpecs: document.getElementById("config-preview-specs"),
+      configVariants: document.getElementById("config-variants"),
+      configPortsHint: document.getElementById("config-ports-hint"),
+      configTypesHint: document.getElementById("config-types-hint"),
+      configGeometryHint: document.getElementById("config-geometry-hint"),
+      configOptionsHint: document.getElementById("config-options-hint"),
+      resetConfigurator: document.getElementById("reset-configurator")
+    };
+
+    const hasType = (product, type) => product.portsBreakdown.some((item) => item.type === type);
+    const profileKey = (product) => JSON.stringify(product.portsBreakdown);
+    const faceValueToText = (value) => value === null ? "Любая крышка" : value ? "С крышкой" : "Без крышки";
+    const overlayValueToText = (value) => value === null ? "Любая накладка" : value ? "С накладкой" : "Без накладки";
+
+    function productMatches(product, filters = state) {
+      if (filters.selectedPorts.size && !filters.selectedPorts.has(product.ports)) {
+        return false;
+      }
+
+      if (filters.selectedTypes.size) {
+        for (const type of filters.selectedTypes) {
+          if (!hasType(product, type)) {
+            return false;
+          }
+        }
+      }
+
+      if (filters.selectedPortLocations.size && !filters.selectedPortLocations.has(product.portLocation)) {
+        return false;
+      }
+
+      if (filters.selectedConnectorLocations.size && !filters.selectedConnectorLocations.has(product.connectorLocation)) {
+        return false;
+      }
+
+      if (filters.facePanelOnly && !product.facePanel) {
+        return false;
+      }
+
+      if (filters.overlayOnly && !product.overlayPanel) {
+        return false;
+      }
+
+      return true;
+    }
+
+    function getAvailability(optionKind, value) {
+      const temporaryState = {
+        ...state,
+        selectedPorts: new Set(state.selectedPorts),
+        selectedTypes: new Set(state.selectedTypes),
+        selectedPortLocations: new Set(state.selectedPortLocations),
+        selectedConnectorLocations: new Set(state.selectedConnectorLocations)
+      };
+
+      if (optionKind === "ports") {
+        temporaryState.selectedPorts.add(value);
+      }
+      if (optionKind === "types") {
+        temporaryState.selectedTypes.add(value);
+      }
+      if (optionKind === "portLocation") {
+        temporaryState.selectedPortLocations.add(value);
+      }
+      if (optionKind === "connectorLocation") {
+        temporaryState.selectedConnectorLocations.add(value);
+      }
+
+      return catalogProducts.filter((product) => productMatches(product, temporaryState)).length;
+    }
+
+    function sortProducts(products) {
+      const sorted = [...products];
+      sorted.sort((left, right) => {
+        if (state.sort === "price-asc") return left.price - right.price;
+        if (state.sort === "price-desc") return right.price - left.price;
+        if (state.sort === "ports-asc") return left.ports - right.ports || left.price - right.price;
+        return right.ports - left.ports || left.price - right.price;
+      });
+      return sorted;
+    }
+
+    function createTogglePill({ label, count, active, disabled, onClick }) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "toggle-pill";
+      if (active) button.classList.add("active");
+      if (disabled) button.classList.add("disabled");
+      button.disabled = disabled;
+      button.innerHTML = `<span>${label}</span>`;
+      button.addEventListener("click", onClick);
+      return button;
+    }
+
+    function renderFilterGroup(container, options, selectedSet, kind) {
+      container.innerHTML = "";
+
+      options.forEach((option) => {
+        const availableCount = getAvailability(kind, option.value);
+        const isActive = selectedSet.has(option.value);
+        const button = createTogglePill({
+          label: option.label,
+          count: availableCount,
+          active: isActive,
+          disabled: availableCount === 0 && !isActive,
+          onClick: () => {
+            if (selectedSet.has(option.value)) {
+              selectedSet.delete(option.value);
+            } else {
+              selectedSet.add(option.value);
+            }
+            render();
+          }
+        });
+        container.appendChild(button);
+      });
+    }
+
+    function renderHeroStats() {
+      return;
+    }
+
+    function renderModeSwitch() {
+      const isPage = state.activeMode === "page";
+      elements.pageView.hidden = !isPage;
+      elements.configuratorView.hidden = isPage;
+      elements.showPageView.classList.toggle("active", isPage);
+      elements.showConfiguratorView.classList.toggle("active", !isPage);
+    }
+
+    function renderToggleStates() {
+      elements.facePanelToggle.classList.toggle("active", state.facePanelOnly);
+      elements.facePanelToggle.setAttribute("aria-pressed", String(state.facePanelOnly));
+
+      elements.overlayToggle.classList.toggle("active", state.overlayOnly);
+      elements.overlayToggle.setAttribute("aria-pressed", String(state.overlayOnly));
+    }
+
+    function buildActiveFilterChips(filteredProducts) {
+      const chips = [];
+
+      state.selectedPorts.forEach((value) => {
+        chips.push({ label: `${value} порт${value > 1 ? "а" : ""}`, clear: () => state.selectedPorts.delete(value) });
+      });
+      state.selectedTypes.forEach((value) => {
+        chips.push({ label: value, clear: () => state.selectedTypes.delete(value) });
+      });
+      state.selectedPortLocations.forEach((value) => {
+        chips.push({ label: `Порт: ${value.toLowerCase()}`, clear: () => state.selectedPortLocations.delete(value) });
+      });
+      state.selectedConnectorLocations.forEach((value) => {
+        chips.push({ label: `Коннектор: ${value.toLowerCase()}`, clear: () => state.selectedConnectorLocations.delete(value) });
+      });
+      if (state.facePanelOnly) {
+        chips.push({ label: "Только с лицевой панелью", clear: () => { state.facePanelOnly = false; } });
+      }
+      if (state.overlayOnly) {
+        chips.push({ label: "Только с накладкой", clear: () => { state.overlayOnly = false; } });
+      }
+
+      elements.activeFilters.innerHTML = "";
+
+      if (!chips.length) {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.textContent = `Показываем все ${filteredProducts.length} конфигураций`;
+        elements.activeFilters.appendChild(chip);
+        return;
+      }
+
+      chips.forEach((chipConfig) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.innerHTML = `<span>${chipConfig.label}</span><button type="button" aria-label="Удалить фильтр">×</button>`;
+        chip.querySelector("button").addEventListener("click", () => {
+          chipConfig.clear();
+          render();
+        });
+        elements.activeFilters.appendChild(chip);
+      });
+    }
+
+    function createBadge(label, tone) {
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      if (tone) badge.dataset.tone = tone;
+      badge.textContent = label;
+      return badge;
+    }
+
+    function createSpec(label, value) {
+      const item = document.createElement("div");
+      item.className = "spec-item";
+      item.innerHTML = `<dt>${label}</dt><dd>${value}</dd>`;
+      return item;
+    }
+
+    function createProductCard(product) {
+      const card = document.createElement("article");
+      card.className = "product-card";
+      if (state.view === "list") {
+        card.classList.add("list-item");
+      }
+
+      const media = document.createElement("div");
+      media.className = "media";
+      media.dataset.frame = "primary";
+
+      const primaryImage = document.createElement("img");
+      primaryImage.className = "media-primary";
+      primaryImage.src = product.images[0];
+      primaryImage.alt = `${product.name} — изображение 1`;
+      media.appendChild(primaryImage);
+
+      if (product.images[1]) {
+        const secondaryImage = document.createElement("img");
+        secondaryImage.className = "media-secondary";
+        secondaryImage.src = product.images[1];
+        secondaryImage.alt = `${product.name} — изображение 2`;
+        media.appendChild(secondaryImage);
+      }
+
+      const mediaToolbar = document.createElement("div");
+      mediaToolbar.className = "media-toolbar";
+
+      const priceTag = document.createElement("span");
+      priceTag.className = "price-tag";
+      priceTag.textContent = formatCurrency.format(product.price);
+      mediaToolbar.appendChild(priceTag);
+
+      if (product.images[1]) {
+        const dots = document.createElement("div");
+        dots.className = "media-dots";
+
+        ["primary", "secondary"].forEach((frame) => {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = frame === "primary" ? "active" : "";
+          dot.setAttribute("aria-label", frame === "primary" ? "Первое изображение" : "Второе изображение");
+          dot.addEventListener("click", () => {
+            media.dataset.frame = frame;
+            dots.querySelectorAll("button").forEach((item, index) => {
+              item.classList.toggle("active", index === (frame === "primary" ? 0 : 1));
+            });
+          });
+          dots.appendChild(dot);
+        });
+
+        mediaToolbar.appendChild(dots);
+      }
+
+      media.appendChild(mediaToolbar);
+
+      const content = document.createElement("div");
+      content.className = "card-content";
+
+      const head = document.createElement("div");
+      head.className = "card-head";
+      head.innerHTML = `
+        <div>
+          <h3>${product.name}</h3>
+          <p>${product.description}</p>
+        </div>
+      `;
+
+      const badges = document.createElement("div");
+      badges.className = "badge-row";
+      badges.appendChild(createBadge(product.typeSummary, "accent"));
+      badges.appendChild(createBadge(product.portLocation, ""));
+      badges.appendChild(createBadge(product.connectorLocation === "—" ? "Без коннектора" : `${product.connectorLocation} коннектор`, ""));
+      if (product.facePanel) {
+        badges.appendChild(createBadge("Лицевая панель", "ok"));
+      }
+      if (product.overlayPanel) {
+        badges.appendChild(createBadge("Есть накладка", "ok"));
+      }
+
+      const footer = document.createElement("div");
+      footer.className = "card-footer";
+
+      const buyButton = document.createElement("button");
+      buyButton.type = "button";
+      buyButton.className = "buy-button";
+      buyButton.textContent = "В корзину";
+      buyButton.addEventListener("click", () => {
+        state.cart.push(product.id);
+        render();
+      });
+      footer.appendChild(buyButton);
+
+      content.appendChild(head);
+      content.appendChild(badges);
+      content.appendChild(footer);
+
+      card.appendChild(media);
+      card.appendChild(content);
+      return card;
+    }
+
+    function createChoiceCard({ title, caption, active, disabled, onClick }) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "choice-card";
+      if (active) button.classList.add("active");
+      if (disabled) button.classList.add("disabled");
+      button.disabled = disabled;
+      button.innerHTML = `<strong>${title}</strong><span>${caption}</span>`;
+      if (!disabled) {
+        button.addEventListener("click", onClick);
+      }
+      return button;
+    }
+
+    function productMatchesConfigurator(product, filters = configuratorState) {
+      if (filters.ports !== null && product.ports !== filters.ports) return false;
+      if (filters.typeProfile !== null && profileKey(product) !== filters.typeProfile) return false;
+      if (filters.portLocation !== null && product.portLocation !== filters.portLocation) return false;
+      if (filters.connectorLocation !== null && product.connectorLocation !== filters.connectorLocation) return false;
+      if (filters.facePanel !== null && product.facePanel !== filters.facePanel) return false;
+      if (filters.overlayPanel !== null && product.overlayPanel !== filters.overlayPanel) return false;
+      return true;
+    }
+
+    function availableForConfigurator(patch = {}) {
+      return catalogProducts.filter((product) => productMatchesConfigurator(product, { ...configuratorState, ...patch }));
+    }
+
+    function renderConfiguratorChoices() {
+      const portOptions = filterOptions.ports.map((option) => {
+        const count = availableForConfigurator({ ports: option.value }).length;
+        return { ...option, count };
+      });
+
+      elements.configPorts.innerHTML = "";
+      portOptions.forEach((option) => {
+        elements.configPorts.appendChild(createChoiceCard({
+          title: `${option.label} порт${option.value > 1 ? "а" : ""}`,
+          caption: `${option.count} вариантов`,
+          active: configuratorState.ports === option.value,
+          disabled: option.count === 0,
+          onClick: () => {
+            configuratorState.ports = configuratorState.ports === option.value ? null : option.value;
+            configuratorState.typeProfile = null;
+            configuratorState.portLocation = null;
+            configuratorState.connectorLocation = null;
+            configuratorState.facePanel = null;
+            configuratorState.overlayPanel = null;
+            configuratorState.selectedProductId = null;
+            render();
+          }
+        }));
+      });
+
+      const profileMap = new Map();
+      availableForConfigurator({ typeProfile: null, portLocation: null, connectorLocation: null, facePanel: null, overlayPanel: null }).forEach((product) => {
+        if (configuratorState.ports !== null && product.ports !== configuratorState.ports) return;
+        const key = profileKey(product);
+        if (!profileMap.has(key)) {
+          profileMap.set(key, { key, title: buildSummary(product.portsBreakdown), count: 0 });
+        }
+        profileMap.get(key).count += 1;
+      });
+      elements.configTypeProfiles.innerHTML = "";
+      [...profileMap.values()].forEach((profile) => {
+        elements.configTypeProfiles.appendChild(createChoiceCard({
+          title: profile.title,
+          caption: `${profile.count} реальных сочетаний`,
+          active: configuratorState.typeProfile === profile.key,
+          disabled: profile.count === 0,
+          onClick: () => {
+            configuratorState.typeProfile = configuratorState.typeProfile === profile.key ? null : profile.key;
+            configuratorState.portLocation = null;
+            configuratorState.connectorLocation = null;
+            configuratorState.facePanel = null;
+            configuratorState.overlayPanel = null;
+            configuratorState.selectedProductId = null;
+            render();
+          }
+        }));
+      });
+
+      const renderSingleAxisChoices = (container, selectedValue, patchKey, options) => {
+        container.innerHTML = "";
+        options.forEach((option) => {
+          const count = availableForConfigurator({ [patchKey]: option.value }).length;
+          container.appendChild(createChoiceCard({
+            title: option.label,
+            caption: count ? `${count} вариантов` : "Несовместимо",
+            active: selectedValue === option.value,
+            disabled: count === 0,
+            onClick: () => {
+              configuratorState[patchKey] = configuratorState[patchKey] === option.value ? null : option.value;
+              configuratorState.selectedProductId = null;
+              render();
+            }
+          }));
+        });
+      };
+
+      renderSingleAxisChoices(elements.configPortLocation, configuratorState.portLocation, "portLocation", filterOptions.portLocation);
+      renderSingleAxisChoices(elements.configConnectorLocation, configuratorState.connectorLocation, "connectorLocation", filterOptions.connectorLocation);
+
+      const boolOptions = [
+        { value: true, label: "Да" },
+        { value: false, label: "Нет" }
+      ];
+
+      renderSingleAxisChoices(elements.configFacePanel, configuratorState.facePanel, "facePanel", boolOptions.map((item) => ({
+        value: item.value,
+        label: `Лицевая крышка: ${item.label}`
+      })));
+
+      renderSingleAxisChoices(elements.configOverlay, configuratorState.overlayPanel, "overlayPanel", boolOptions.map((item) => ({
+        value: item.value,
+        label: `Накладка: ${item.label}`
+      })));
+    }
+
+    function renderConfiguratorSummary(matchingProducts) {
+      elements.configCounter.textContent = `${matchingProducts.length} подходящих конфигурац${matchingProducts.length === 1 ? "ия" : matchingProducts.length < 5 ? "ии" : "ий"}`;
+      elements.configActiveFilters.innerHTML = "";
+
+      const chips = [];
+      if (configuratorState.ports !== null) chips.push(`${configuratorState.ports} порт${configuratorState.ports > 1 ? "а" : ""}`);
+      if (configuratorState.typeProfile !== null) {
+        const sample = catalogProducts.find((product) => profileKey(product) === configuratorState.typeProfile);
+        if (sample) chips.push(buildSummary(sample.portsBreakdown));
+      }
+      if (configuratorState.portLocation !== null) chips.push(`порт: ${configuratorState.portLocation.toLowerCase()}`);
+      if (configuratorState.connectorLocation !== null) chips.push(`коннектор: ${configuratorState.connectorLocation.toLowerCase()}`);
+      if (configuratorState.facePanel !== null) chips.push(faceValueToText(configuratorState.facePanel));
+      if (configuratorState.overlayPanel !== null) chips.push(overlayValueToText(configuratorState.overlayPanel));
+
+      if (!chips.length) {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.textContent = "Пока без ограничений";
+        elements.configActiveFilters.appendChild(chip);
+      } else {
+        chips.forEach((text) => {
+          const chip = document.createElement("div");
+          chip.className = "chip";
+          chip.textContent = text;
+          elements.configActiveFilters.appendChild(chip);
+        });
+      }
+
+      elements.configPortsHint.textContent = "";
+      elements.configTypesHint.textContent = "";
+      elements.configGeometryHint.textContent = "";
+      elements.configOptionsHint.textContent = "";
+    }
+
+    function renderConfiguratorPreview(matchingProducts) {
+      let selected = matchingProducts.find((product) => product.id === configuratorState.selectedProductId) || matchingProducts[0] || null;
+      if (selected) configuratorState.selectedProductId = selected.id;
+
+      elements.configPreviewMedia.innerHTML = "";
+      elements.configPreviewSpecs.innerHTML = "";
+      elements.configVariants.innerHTML = "";
+
+      if (!selected) {
+        elements.configPreviewTitle.textContent = "Подходящих конфигураций нет";
+        elements.configPreviewSubtitle.textContent = "Ослабь один из параметров: чаще всего конфликтуют боковой коннектор, накладка и многопортовые комбинации.";
+        elements.configPreviewPrice.textContent = "—";
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = "<strong>Комбинация недоступна</strong><p>Судя по таблице, такого сочетания не существует. Попробуй вернуть торцевой коннектор или убрать универсальную накладку.</p>";
+        elements.configPreviewMedia.appendChild(empty);
+        return;
+      }
+
+      elements.configPreviewTitle.textContent = selected.name;
+      elements.configPreviewSubtitle.textContent = selected.compatibilityNote;
+      elements.configPreviewPrice.textContent = formatCurrency.format(selected.price);
+
+      const img = document.createElement("img");
+      img.src = selected.images[0];
+      img.alt = selected.name;
+      elements.configPreviewMedia.appendChild(img);
+
+      [
+        ["Состав", buildSummary(selected.portsBreakdown)],
+        ["Порт", selected.portLocation],
+        ["Коннектор", selected.connectorLocation],
+        ["Лицевая крышка", selected.facePanel ? "Да" : "Нет"],
+        ["Универсальная накладка", selected.overlayPanel ? "Да" : "Нет"],
+        ["Описание", selected.description]
+      ].forEach(([label, value]) => {
+        elements.configPreviewSpecs.appendChild(createSpec(label, value));
+      });
+
+      matchingProducts.forEach((product) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "variant-item";
+        item.classList.toggle("active", product.id === selected.id);
+        item.innerHTML = `
+          <strong>${product.name}</strong>
+          <span class="variant-price">${formatCurrency.format(product.price)}</span>
+          <p>${product.description}</p>
+        `;
+        item.addEventListener("click", () => {
+          configuratorState.selectedProductId = product.id;
+          render();
+        });
+        elements.configVariants.appendChild(item);
+      });
+    }
+
+    function renderConfigurator() {
+      renderConfiguratorChoices();
+      const matchingProducts = sortProducts(catalogProducts.filter((product) => productMatchesConfigurator(product)));
+      renderConfiguratorSummary(matchingProducts);
+      renderConfiguratorPreview(matchingProducts);
+    }
+
+    function renderProducts(products) {
+      const sortedProducts = sortProducts(products);
+      const grouped = new Map();
+
+      sortedProducts.forEach((product) => {
+        const key = `${product.ports}::${product.typeSummary}`;
+        if (!grouped.has(key)) {
+          grouped.set(key, {
+            title: product.name.replace(/ · .*/, ""),
+            subtitle: product.typeSummary,
+            items: []
+          });
+        }
+        grouped.get(key).items.push(product);
+      });
+
+      elements.catalogGroups.innerHTML = "";
+
+      if (!sortedProducts.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = `
+          <strong>Ничего не найдено</strong>
+          <p>Попробуй ослабить часть фильтров. Например, боковой коннектор совместим только с одиночными портами, а универсальная накладка исчезает у двойных и более сложных сборок.</p>
+          <button class="ghost-button" type="button">Сбросить фильтры</button>
+        `;
+        empty.querySelector("button").addEventListener("click", resetAllFilters);
+        elements.catalogGroups.appendChild(empty);
+        return;
+      }
+
+      grouped.forEach((group) => {
+        const block = document.createElement("section");
+        block.className = "group-block";
+
+        const head = document.createElement("div");
+        head.className = "section-head";
+        head.innerHTML = `
+          <div>
+            <h2>${group.title}</h2>
+            <p>${group.subtitle} · ${group.items.length} позиц${group.items.length > 1 ? "ии" : "ия"} после фильтрации</p>
+          </div>
+        `;
+
+        const grid = document.createElement("div");
+        grid.className = `product-grid${state.view === "list" ? " list-view" : ""}`;
+        group.items.forEach((product) => grid.appendChild(createProductCard(product)));
+
+        block.appendChild(head);
+        block.appendChild(grid);
+        elements.catalogGroups.appendChild(block);
+      });
+    }
+
+    function renderAccessories() {
+      elements.accessoryGrid.innerHTML = "";
+      accessoryProducts.forEach((product) => {
+        elements.accessoryGrid.appendChild(createProductCard(product));
+      });
+    }
+
+    function updateToolbar(filteredProducts) {
+      return filteredProducts;
+    }
+
+    function render() {
+      renderModeSwitch();
+      renderFilterGroup(elements.portsFilter, filterOptions.ports, state.selectedPorts, "ports");
+      renderFilterGroup(elements.typeFilter, filterOptions.types, state.selectedTypes, "types");
+      renderFilterGroup(elements.portLocationFilter, filterOptions.portLocation, state.selectedPortLocations, "portLocation");
+      renderFilterGroup(elements.connectorLocationFilter, filterOptions.connectorLocation, state.selectedConnectorLocations, "connectorLocation");
+      renderToggleStates();
+
+      const filteredProducts = catalogProducts.filter((product) => productMatches(product));
+      updateToolbar(filteredProducts);
+      buildActiveFilterChips(filteredProducts);
+      renderProducts(filteredProducts);
+
+      elements.sortSelect.value = state.sort;
+      elements.gridViewButton.classList.toggle("active", state.view === "grid");
+      elements.listViewButton.classList.toggle("active", state.view === "list");
+      renderConfigurator();
+    }
+
+    function resetAllFilters() {
+      state.selectedPorts.clear();
+      state.selectedTypes.clear();
+      state.selectedPortLocations.clear();
+      state.selectedConnectorLocations.clear();
+      state.facePanelOnly = false;
+      state.overlayOnly = false;
+      state.sort = "price-asc";
+      render();
+    }
+
+    elements.sortSelect.addEventListener("change", (event) => {
+      state.sort = event.target.value;
+      render();
+    });
+
+    elements.facePanelToggle.addEventListener("click", () => {
+      state.facePanelOnly = !state.facePanelOnly;
+      render();
+    });
+
+    elements.overlayToggle.addEventListener("click", () => {
+      state.overlayOnly = !state.overlayOnly;
+      render();
+    });
+
+    elements.resetFilters.addEventListener("click", resetAllFilters);
+    elements.gridViewButton.addEventListener("click", () => {
+      state.view = "grid";
+      render();
+    });
+    elements.listViewButton.addEventListener("click", () => {
+      state.view = "list";
+      render();
+    });
+    elements.showPageView.addEventListener("click", () => {
+      state.activeMode = "page";
+      render();
+    });
+    elements.showConfiguratorView.addEventListener("click", () => {
+      state.activeMode = "configurator";
+      render();
+    });
+    elements.resetConfigurator.addEventListener("click", () => {
+      configuratorState.ports = null;
+      configuratorState.typeProfile = null;
+      configuratorState.portLocation = null;
+      configuratorState.connectorLocation = null;
+      configuratorState.facePanel = null;
+      configuratorState.overlayPanel = null;
+      configuratorState.selectedProductId = null;
+      render();
+    });
+
+    renderHeroStats();
+    renderAccessories();
+    render();
+  </script>
+</body>
+</html>
